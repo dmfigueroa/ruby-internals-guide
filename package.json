@@ -1,0 +1,7 @@
+{
+  "name": "ruby-internals-guide",
+  "private": true,
+  "scripts": {
+    "build:site": "node scripts/build-site.mjs"
+  }
+}

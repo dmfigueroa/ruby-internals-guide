@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 0001: Trace a require</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f8f6f1;
+      --paper: #fffefb;
+      --ink: #1b1b1b;
+      --muted: #66604f;
+      --rule: #d8d1c2;
+      --accent: #7a2e2e;
+      --accent-2: #efe4dd;
+      --ok: #295f39;
+      --bad: #8a2f2f;
+      --code: #f3efe8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 18px/1.6 Georgia, "Times New Roman", serif;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    h1, h2, h3 {
+      line-height: 1.15;
+      font-weight: 600;
+      margin: 0 0 16px;
+    }
+    h1 { font-size: 2.3rem; }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 38px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    p, li { max-width: 70ch; }
+    .eyebrow, .meta { color: var(--muted); }
+    .mission, .card, .quiz, .reminder {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 18px;
+      margin: 18px 0;
+    }
+    .mission {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-2);
+    }
+    code, pre {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      background: var(--code);
+    }
+    code {
+      padding: 0.1em 0.32em;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    pre {
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+    }
+    a { color: var(--accent); }
+    .flow {
+      white-space: pre-wrap;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      background: var(--code);
+      border: 1px solid var(--rule);
+      padding: 16px;
+      border-radius: 8px;
+    }
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    button.choice, button.check {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: white;
+      padding: 10px 14px;
+    }
+    button.choice.selected {
+      border-color: var(--accent);
+      background: var(--accent-2);
+    }
+    button.check {
+      margin-top: 8px;
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .feedback {
+      min-height: 1.6em;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .small { color: var(--muted); font-size: 0.96rem; }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      button.check, button.choice { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Lesson 0001</p>
+    <h1>Trace a <code>require</code></h1>
+    <p class="meta">Target time: 10-15 minutes. Skill: explain how Ruby gets from <code>require 'active_support'</code> to an actual file.</p>
+
+    <div class="mission">
+      <strong>Why this matters for your mission</strong><br>
+      For interviews, "Ruby loads code somehow" is too fuzzy. You want a crisp, repeatable explanation of what happens when code says <code>require</code>.
+    </div>
+
+    <h2>One mental model</h2>
+    <p>When Ruby sees <code>require 'something'</code>, it searches the directories listed in <code>$LOAD_PATH</code> until it finds a matching file. Gems become loadable because RubyGems or Bundler activates them and adds their require paths, usually <code>lib</code>, to that array. See the official docs for <a href="https://docs.ruby-lang.org/en/master/Kernel.html#method-i-require">`require`</a>, <a href="https://docs.ruby-lang.org/en/master/language/globals_md.html">global variables</a>, and the RubyGems <a href="https://guides.rubygems.org/specification-reference/">specification reference</a>.</p>
+
+    <div class="flow">Gem installed
+  -> Bundler/RubyGems activates gem
+  -> gem's require path (usually lib/) is added to $LOAD_PATH
+  -> Ruby runs require 'my_gem'
+  -> Ruby searches each directory in $LOAD_PATH
+  -> Ruby finds lib/my_gem.rb
+  -> entry file loads sub-files</div>
+
+    <h2>Tiny example</h2>
+    <pre><code># greeter.gemspec
+spec.require_paths = ["lib"]
+
+# lib/greeter.rb
+require_relative "greeter/version"
+
+module Greeter
+  def self.hello(name)
+    "Hello, #{name}!"
+  end
+end</code></pre>
+    <p>Important distinction: <code>require 'greeter'</code> searches <code>$LOAD_PATH</code>; <code>require_relative 'greeter/version'</code> does not. It uses the current file's location instead. That is why gem entry files often use <code>require_relative</code> for their own internals. See the official RubyGems guide on <a href="https://guides.rubygems.org/make-your-own-gem/">making your own gem</a>.</p>
+
+    <h2>Retrieval drill</h2>
+    <div class="quiz" data-answer="load path">
+      <h3>Question 1</h3>
+      <p>What does <code>require</code> search first?</p>
+      <div class="choices">
+        <button class="choice" type="button">load path</button>
+        <button class="choice" type="button">lock file</button>
+        <button class="choice" type="button">gem store</button>
+      </div>
+      <button class="check" type="button">Check answer</button>
+      <div class="feedback" aria-live="polite"></div>
+      <p class="small">All choices are two words and nine characters on purpose. No clueing.</p>
+    </div>
+
+    <div class="quiz" data-answer="lib paths">
+      <h3>Question 2</h3>
+      <p>What does gem activation usually add?</p>
+      <div class="choices">
+        <button class="choice" type="button">lib paths</button>
+        <button class="choice" type="button">bin paths</button>
+        <button class="choice" type="button">doc paths</button>
+      </div>
+      <button class="check" type="button">Check answer</button>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+
+    <h2>One live check</h2>
+    <div class="card">
+      <p>Run this in IRB:</p>
+      <pre><code>$LOAD_PATH.first(5)
+require 'json'
+$LOADED_FEATURES.grep(/json/)</code></pre>
+      <p>What to notice:</p>
+      <ul>
+        <li><code>$LOAD_PATH</code> is just an array of directories.</li>
+        <li><code>require</code> records what it loaded in <code>$LOADED_FEATURES</code>.</li>
+        <li>The mechanism is concrete, inspectable, and not magical.</li>
+      </ul>
+    </div>
+
+    <h2>Primary source</h2>
+    <p>Read next: <a href="https://guides.rubygems.org/make-your-own-gem/">RubyGems Guide: Make Your Own Gem</a>. It is the best first source here because it shows the real file layout and the role of the entry file without overcomplicating things.</p>
+
+    <h2>Reference</h2>
+    <p>Keep this nearby: <a href="../reference/0001-ruby-loading-glossary.html">Ruby Loading Glossary</a>.</p>
+
+    <div class="reminder">
+      <strong>Ask follow-up questions.</strong> If any part of <code>$LOAD_PATH</code>, gem activation, or <code>require_relative</code> feels fuzzy, ask me directly and I will tighten that exact point.
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll('.quiz').forEach((quiz) => {
+      let selected = null;
+      const answer = quiz.dataset.answer;
+      const feedback = quiz.querySelector('.feedback');
+
+      quiz.querySelectorAll('.choice').forEach((button) => {
+        button.addEventListener('click', () => {
+          quiz.querySelectorAll('.choice').forEach((b) => b.classList.remove('selected'));
+          button.classList.add('selected');
+          selected = button.textContent.trim();
+          feedback.textContent = '';
+          feedback.className = 'feedback';
+        });
+      });
+
+      quiz.querySelector('.check').addEventListener('click', () => {
+        if (!selected) {
+          feedback.textContent = 'Pick one answer first.';
+          feedback.className = 'feedback bad';
+          return;
+        }
+        if (selected === answer) {
+          feedback.textContent = 'Correct. That is the key interview sentence.';
+          feedback.className = 'feedback ok';
+        } else {
+          feedback.textContent = 'Not quite. Try again from memory before peeking above.';
+          feedback.className = 'feedback bad';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

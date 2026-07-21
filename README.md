@@ -74,3 +74,37 @@ After each module, you should be able to answer these without looking:
 - **Metaprogramming Ruby 2** — Paolo Perrotta (best companion to modules 03–06)
 - **Ruby Under a Microscope** — Pat Shaughnessy (deep C-level internals, pairs with 02–03)
 - **The Well-Grounded Rubyist** — David Black (solid foundation for all modules)
+
+---
+
+## Cloudflare Deploy
+
+This repo is set up for Cloudflare's Git-based Workers deployment, so Cloudflare builds and deploys directly from GitHub.
+
+### What gets deployed
+
+- `lessons/*.html`
+- `reference/*.html`
+- `learning-records/*.md`
+- top-level curriculum markdown files
+- `06-dsl-mini-gem/`
+- a generated home page at `/`
+
+### One-time setup
+
+1. In Cloudflare, create a new Worker and choose the GitHub repository option.
+2. Connect this repository.
+3. Set the production branch to `main`.
+4. If you want a different Worker name, update `name` in `wrangler.toml`.
+5. Cloudflare should detect `wrangler.toml` and run the build command `npm run build:site` before deploy.
+6. Push to `main`.
+
+No GitHub Actions or GitHub deploy secrets are required for this setup.
+
+### Local build
+
+```bash
+npm run build:site
+```
+
+This generates `dist/`, which is what Cloudflare serves.
