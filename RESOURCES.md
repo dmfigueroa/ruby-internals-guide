@@ -10,6 +10,8 @@
   Official Ruby documentation for `require` and related loading behavior. Use for: what Ruby means when code says `require`.
 - [Ruby Docs: Global Variables](https://docs.ruby-lang.org/en/master/language/globals_md.html)
   Official reference for globals including `$LOAD_PATH` / `$:`. Use for: the exact role of the load path.
+- [Ruby Docs: `Module#include` and `Module#ancestors`](https://docs.ruby-lang.org/en/master/Module.html)
+  Official documentation for how modules are mixed in and how to inspect the lookup chain. Use for: method lookup, `include`, and ancestor order.
 - [Bundler Guide: Creating a Gem](https://bundler.io/guides/creating_gem.html)
   Bundler guide for scaffolding gems with `bundle gem`. Use for: modern gem workflow during hands-on practice.
 - [Pat Shaughnessy, _Ruby Under a Microscope_](https://patshaughnessy.net/ruby-under-a-microscope)

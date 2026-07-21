@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 0002: Predict the ancestor chain</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f6f2;
+      --paper: #fffefb;
+      --ink: #1c1c1c;
+      --muted: #625d52;
+      --rule: #d7d1c7;
+      --accent: #274c77;
+      --accent-2: #eaf1f8;
+      --ok: #2b6239;
+      --bad: #8c2f2f;
+      --code: #f2efe8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 18px/1.6 Georgia, "Times New Roman", serif;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+    h1, h2, h3 { line-height: 1.15; margin: 0 0 16px; }
+    h1 { font-size: 2.3rem; }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 38px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+    }
+    p, li { max-width: 70ch; }
+    .eyebrow, .meta { color: var(--muted); }
+    .mission, .card, .quiz, .reminder {
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      padding: 18px;
+      margin: 18px 0;
+    }
+    .mission {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-2);
+    }
+    code, pre {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      background: var(--code);
+    }
+    code {
+      padding: 0.1em 0.32em;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+    pre {
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+    }
+    a { color: var(--accent); }
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    button.choice, button.check {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: white;
+      padding: 10px 14px;
+    }
+    button.choice.selected {
+      border-color: var(--accent);
+      background: var(--accent-2);
+    }
+    button.check {
+      margin-top: 8px;
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .feedback {
+      min-height: 1.6em;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .ok { color: var(--ok); }
+    .bad { color: var(--bad); }
+    .small { color: var(--muted); font-size: 0.96rem; }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      button.check, button.choice { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Lesson 0002</p>
+    <h1>Predict the ancestor chain</h1>
+    <p class="meta">Target time: 12-15 minutes. Skill: predict where an included module appears in <code>MyClass.ancestors</code>.</p>
+
+    <div class="mission">
+      <strong>Why this matters for your mission</strong><br>
+      Interview answers about method lookup become convincing once you can predict and then verify the ancestor chain instead of speaking in vague rules.
+    </div>
+
+    <h2>One rule to keep</h2>
+    <p><code>include</code> inserts a module into the class's ancestor chain. Ruby checks the class first, then the included modules, then the superclass chain. The official Ruby docs for <a href="https://docs.ruby-lang.org/en/master/Module.html#method-i-include">`include`</a> and <a href="https://docs.ruby-lang.org/en/master/Module.html#method-i-ancestors">`ancestors`</a> are the primary sources here.</p>
+
+    <pre><code>module Greetable; end
+
+class Person
+  include Greetable
+end
+
+Person.ancestors
+# => [Person, Greetable, Object, Kernel, BasicObject]</code></pre>
+
+    <p>That one output is the whole lesson. If you can explain why <code>Greetable</code> lands right after <code>Person</code>, you have the first real method-lookup mental model.</p>
+
+    <h2>Important refinement</h2>
+    <p>If multiple modules are included, the last included one is checked first because it is inserted closer to the class.</p>
+
+    <pre><code>module A; end
+module B; end
+
+class Example
+  include A
+  include B
+end
+
+Example.ancestors
+# => [Example, B, A, Object, Kernel, BasicObject]</code></pre>
+
+    <h2>Retrieval drill</h2>
+    <div class="quiz" data-answer="class layer">
+      <h3>Question 1</h3>
+      <p>Which part of the chain is checked before an included module?</p>
+      <div class="choices">
+        <button class="choice" type="button">class layer</button>
+        <button class="choice" type="button">super layer</button>
+        <button class="choice" type="button">kernel rank</button>
+      </div>
+      <button class="check" type="button">Check answer</button>
+      <div class="feedback" aria-live="polite"></div>
+      <p class="small">All options are two words and eleven characters.</p>
+    </div>
+
+    <div class="quiz" data-answer="last added">
+      <h3>Question 2</h3>
+      <p>When modules conflict under <code>include</code>, which one wins?</p>
+      <div class="choices">
+        <button class="choice" type="button">last added</button>
+        <button class="choice" type="button">first seen</button>
+        <button class="choice" type="button">none apply</button>
+      </div>
+      <button class="check" type="button">Check answer</button>
+      <div class="feedback" aria-live="polite"></div>
+    </div>
+
+    <h2>One live check</h2>
+    <div class="card">
+      <p>Run this in IRB and predict before you execute:</p>
+      <pre><code>module Walkable; end
+class Animal; end
+
+class Dog < Animal
+  include Walkable
+end
+
+Dog.ancestors</code></pre>
+      <p>Expected shape:</p>
+      <ul>
+        <li><code>Dog</code> first</li>
+        <li><code>Walkable</code> next</li>
+        <li><code>Animal</code> after that</li>
+      </ul>
+    </div>
+
+    <h2>Primary source</h2>
+    <p>Read next: the Ruby docs for <a href="https://docs.ruby-lang.org/en/master/Module.html#method-i-ancestors">`Module#ancestors`</a>. It is short, official, and directly tied to this skill.</p>
+
+    <h2>References</h2>
+    <p>Use <a href="../reference/0002-method-lookup-map.html">Method Lookup Map</a>. Previous lesson: <a href="0001-trace-a-require.html">Trace a require</a>.</p>
+
+    <div class="reminder">
+      <strong>Ask follow-up questions.</strong> If you want, I can next teach either <code>prepend</code>, <code>super</code>, or why <code>Kernel</code> appears in <code>ancestors</code>.
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll('.quiz').forEach((quiz) => {
+      let selected = null;
+      const answer = quiz.dataset.answer;
+      const feedback = quiz.querySelector('.feedback');
+
+      quiz.querySelectorAll('.choice').forEach((button) => {
+        button.addEventListener('click', () => {
+          quiz.querySelectorAll('.choice').forEach((b) => b.classList.remove('selected'));
+          button.classList.add('selected');
+          selected = button.textContent;
+          feedback.textContent = '';
+          feedback.className = 'feedback';
+        });
+      });
+
+      quiz.querySelector('.check').addEventListener('click', () => {
+        if (!selected) {
+          feedback.textContent = 'Pick one answer first.';
+          feedback.className = 'feedback bad';
+          return;
+        }
+        if (selected === answer) {
+          feedback.textContent = 'Correct. That is the lookup rule to keep.';
+          feedback.className = 'feedback ok';
+        } else {
+          feedback.textContent = 'Not quite. Predict again before looking back up.';
+          feedback.className = 'feedback bad';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
